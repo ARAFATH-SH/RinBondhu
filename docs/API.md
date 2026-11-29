@@ -13,7 +13,7 @@ Response
 {
   "answer": "string (Bangla)",
   "sources": [{ "institution": "BRAC", "product": "Dabi", "section": "প্রয়োজনীয় কাগজপত্র", "source_url": "https://..." }],
-  "provider": "gemini | groq",
+  "provider": "groq | gemini",
   "audio_url": null
 }
 ```

@@ -6,7 +6,7 @@
         │  HTTPS (JSON / multipart audio)
         ▼
 [ FastAPI on Render (free, 512 MB) ] ── keep-alive ping every 10 min (UptimeRobot / cron-job.org)
-   ├─ /api/chat ─────► RAG: embed (e5 ONNX) → Qdrant Cloud → prompt → Gemini ⟶(fallback) Groq
+   ├─ /api/chat ─────► RAG: embed (e5 ONNX) → Qdrant Cloud → prompt → Groq ⟶(fallback) Gemini
    ├─ /api/voice-query ► Gemini audio → Bangla text → same RAG path → optional Google TTS
    ├─ /api/match-loans ► rule-based matching + EMI (pure Python)
    ├─ /api/checklist/{loan_id} ► structured policy data
@@ -23,7 +23,7 @@
 
 ## Key decisions
 - Qdrant for vectors (easy setup, free cloud tier); Supabase for relational data.
-- Gemini first (best Bangla, native audio input); Groq as fallback on error, rate limit or timeout.
+- Groq first (`openai/gpt-oss-120b`, fastest response); Gemini (`gemini-3.6-flash`, strong Bangla) as fallback on error, rate limit or timeout. Gemini also handles Bangla speech-to-text.
 - multilingual-e5-base int8 ONNX so the embedder fits Render's free 512 MB.
 - Ingestion runs locally; Render only embeds queries.
 - EMI and eligibility are deterministic code; the LLM only explains.
@@ -33,6 +33,8 @@
 ```
 GEMINI_API_KEY=
 GROQ_API_KEY=
+GROQ_MODEL=openai/gpt-oss-120b
+GEMINI_MODEL=gemini-3.6-flash
 QDRANT_URL=
 QDRANT_API_KEY=
 QDRANT_COLLECTION=loan_policies

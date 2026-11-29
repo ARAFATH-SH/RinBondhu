@@ -43,7 +43,7 @@ Hackathon: AETHERMIND 2026 (BUCC) · SDG 8 (Targets 8.3, 8.10) · 3 developers.
 | Backend | FastAPI (Python 3.11+), Pydantic v2, Render free tier |
 | Relational DB | Supabase (PostgreSQL + Row Level Security) |
 | Vector DB | Qdrant Cloud (free tier) |
-| LLM | Fallback chain: **Gemini → Groq** |
+| LLM | Fallback chain: **Groq (`openai/gpt-oss-120b`) → Gemini (`gemini-3.6-flash`)** — model IDs via `GROQ_MODEL` / `GEMINI_MODEL` env vars |
 | Speech-to-text | Gemini (audio input) |
 | Text-to-speech | Google TTS (Bangla) |
 | Embeddings | `intfloat/multilingual-e5-base`, int8 ONNX via onnxruntime (768-dim) |

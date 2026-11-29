@@ -46,7 +46,7 @@ last_updated: 2026-12-01
 3. Search top_k = 6 (tune 5–8); apply payload filters when the user names an institution, type or amount.
 4. Drop hits below a score threshold (start at 0.75, tune on eval set).
 5. Build prompt from `prompts.py` with numbered context blocks `[1] (BRAC – Dabi) ...`.
-6. Call LLM via fallback chain: Gemini (timeout 15 s, 1 retry) → Groq. Log which provider answered.
+6. Call LLM via fallback chain: Groq `GROQ_MODEL` (timeout 10 s, 1 retry) → Gemini `GEMINI_MODEL` (timeout 20 s). Log which provider answered.
 7. Return `{answer, sources[], provider}`.
 
 ## 6. System prompt rules (`prompts.py`)
