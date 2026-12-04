@@ -15,6 +15,7 @@ import { InlineComparisonTable } from "@/components/dashboard/InlineComparisonTa
 import { LoanCard } from "@/components/dashboard/LoanCard";
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";
+import { useAuth } from "@/lib/auth";
 import {
   formatDigits,
   formatPercent,
@@ -57,6 +58,7 @@ function DashboardContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { lang, t } = useLanguage();
+  const { user } = useAuth();
   const mounted = useSyncExternalStore(emptySubscribe, getClientMounted, getServerMounted);
 
   const highlightLoanId = searchParams.get("highlight");
@@ -329,7 +331,17 @@ function DashboardContent() {
       : 0;
   const topMatch = topThreeMatches[0] ?? null;
 
+  // Recommendations, comparison and the selection bar appear only for a signed-in
+  // user after the AI advisor has recommended at least one loan.
+  const showRecommendations = Boolean(user) && llmLoanIds.length > 0;
+
+  // The comparison table lists only the AI-recommended loans, in the advisor's order.
+  const recommendedMatches = llmLoanIds
+    .map((id) => candidateMatches.find((m) => m.loan_id === id))
+    .filter((m): m is LoanMatch => Boolean(m));
+
   const showLlmBanner = Boolean(
+    user &&
     chatContext &&
       (chatContext.suggestedLoanIds.length > 0 || chatContext.llmAnswer.trim().length > 0)
   );
@@ -589,132 +601,141 @@ function DashboardContent() {
           </div>
         )}
 
-        {/* Section Title + Segmented Toggle matching Picture 2 */}
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="space-y-1">
-            <h2 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
-              {t(
-                `আপনার জন্য ${formatDigits(topThreeMatches.length, lang)}টি উপযুক্ত প্রতিষ্ঠান`,
-                `${topThreeMatches.length} Suitable Institutions for You`
-              )}
-            </h2>
-            <p className="text-xs sm:text-sm text-slate-600 tabular-nums">
-              {t("আপনার তথ্য:", "Your profile:")}{" "}
-              {getBusinessTypeLabel(profile.business_type, lang)} ·{" "}
-              {formatTaka(loanAmountValue, false, lang)} ·{" "}
-              {formatDigits(tenureMonthsValue, lang)} {t("মাস", "mo")} ·{" "}
-              {t("মাসিক আয়", "Income")} {formatTaka(monthlyIncomeValue, false, lang)}
-            </p>
-          </div>
+        {showRecommendations && (
+          <>
+            {/* Section Title + Segmented Toggle matching Picture 2 */}
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div className="space-y-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h2 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
+                    {t(
+                      `আপনার জন্য ${formatDigits(topThreeMatches.length, lang)}টি উপযুক্ত প্রতিষ্ঠান`,
+                      `${topThreeMatches.length} Suitable Institutions for You`
+                    )}
+                  </h2>
+                  <span className="inline-flex items-center rounded-md border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-primary">
+                    {t("AI সুপারিশ", "AI Recommended")}
+                  </span>
+                </div>
+                <p className="text-xs sm:text-sm text-slate-600 tabular-nums">
+                  {t("আপনার তথ্য:", "Your profile:")}{" "}
+                  {getBusinessTypeLabel(profile.business_type, lang)} ·{" "}
+                  {formatTaka(loanAmountValue, false, lang)} ·{" "}
+                  {formatDigits(tenureMonthsValue, lang)} {t("মাস", "mo")} ·{" "}
+                  {t("মাসিক আয়", "Income")} {formatTaka(monthlyIncomeValue, false, lang)}
+                </p>
+              </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
-            <Link
-              href="/eligibility"
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors whitespace-nowrap"
-            >
-              <SlidersHorizontal className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-              <span>{t("উত্তর বদলান", "Filter / Edit Answers")}</span>
-            </Link>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <Link
+                  href="/eligibility"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors whitespace-nowrap"
+                >
+                  <SlidersHorizontal className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                  <span>{t("উত্তর বদলান", "Filter / Edit Answers")}</span>
+                </Link>
 
-            <div className="flex items-center gap-1 rounded-xl border border-slate-200 bg-white p-1">
-              <button
-                type="button"
-                onClick={() => setShowAllSchemes(false)}
-                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
-                  !showAllSchemes
-                    ? "bg-primary text-white shadow-xs"
-                    : "text-slate-700 hover:bg-slate-50"
-                }`}
-              >
-                {t(
-                  `সেরা ${formatDigits(topThreeMatches.length, lang)}টি`,
-                  `Top ${topThreeMatches.length}`
-                )}
-              </button>
-              <button
-                type="button"
-                onClick={() => setShowAllSchemes(true)}
-                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
-                  showAllSchemes
-                    ? "bg-primary text-white shadow-xs"
-                    : "text-slate-700 hover:bg-slate-50"
-                }`}
-              >
-                {t(
-                  `সব ঋণ (${formatDigits(candidateMatches.length, lang)})`,
-                  `All (${candidateMatches.length})`
-                )}
-              </button>
+                <div className="flex items-center gap-1 rounded-xl border border-slate-200 bg-white p-1">
+                  <button
+                    type="button"
+                    onClick={() => setShowAllSchemes(false)}
+                    className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+                      !showAllSchemes
+                        ? "bg-primary text-white shadow-xs"
+                        : "text-slate-700 hover:bg-slate-50"
+                    }`}
+                  >
+                    {t(
+                      `সেরা ${formatDigits(topThreeMatches.length, lang)}টি`,
+                      `Top ${topThreeMatches.length}`
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowAllSchemes(true)}
+                    className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+                      showAllSchemes
+                        ? "bg-primary text-white shadow-xs"
+                        : "text-slate-700 hover:bg-slate-50"
+                    }`}
+                  >
+                    {t(
+                      `সব ঋণ (${formatDigits(candidateMatches.length, lang)})`,
+                      `All (${candidateMatches.length})`
+                    )}
+                  </button>
+                </div>
+              </div>
             </div>
-          </div>
-        </div>
 
-        {/* 1, 2, or 3 Bank Cards matching Picture 2 */}
-        <div className="space-y-5">
-          {displayedMatches.map((match, idx) => {
-            const isLlmSuggested = llmLoanIds.includes(match.loan_id);
-            const score = computeMatchScore(match, isLlmSuggested);
-            return (
-              <LoanCard
-                key={match.loan_id}
-                match={match}
-                rank={idx}
-                matchScore={score}
-                loanAmount={loanAmountValue}
-                lowestInterestCost={lowestInterestCost}
-                availableDocIds={availableDocIds}
-                masterDocs={masterDocs}
-                selectedForAction={selectedLoanIds.includes(match.loan_id)}
-                isHighlighted={highlightLoanId === match.loan_id}
-                isLlmSuggested={isLlmSuggested}
-                onToggleSelect={handleToggleSelectLoan}
-                onApplySuggestion={handleApplySaferSuggestion}
-              />
-            );
-          })}
-        </div>
+            {/* 1, 2, or 3 Bank Cards matching Picture 2 */}
+            <div className="space-y-5">
+              {displayedMatches.map((match, idx) => {
+                const isLlmSuggested = llmLoanIds.includes(match.loan_id);
+                const score = computeMatchScore(match, isLlmSuggested);
+                return (
+                  <LoanCard
+                    key={match.loan_id}
+                    match={match}
+                    rank={idx}
+                    matchScore={score}
+                    loanAmount={loanAmountValue}
+                    lowestInterestCost={lowestInterestCost}
+                    availableDocIds={availableDocIds}
+                    masterDocs={masterDocs}
+                    selectedForAction={selectedLoanIds.includes(match.loan_id)}
+                    isHighlighted={highlightLoanId === match.loan_id}
+                    isLlmSuggested={isLlmSuggested}
+                    onToggleSelect={handleToggleSelectLoan}
+                    onApplySuggestion={handleApplySaferSuggestion}
+                  />
+                );
+              })}
+            </div>
 
-        {/* Full Matrix Table & Summary Box matching Picture 1 directly underneath */}
-        <InlineComparisonTable
-          matches={displayedMatches}
-          loanAmount={loanAmountValue}
-          monthlyIncome={monthlyIncomeValue}
-          docLabelsById={docLabelsById}
-          llmLoanIds={llmLoanIds}
-          onSelectLoan={(id) => void handleProceedToApply(id)}
-        />
+            {/* Full Matrix Table & Summary Box matching Picture 1 directly underneath */}
+            <InlineComparisonTable
+              matches={recommendedMatches}
+              loanAmount={loanAmountValue}
+              monthlyIncome={monthlyIncomeValue}
+              docLabelsById={docLabelsById}
+              llmLoanIds={llmLoanIds}
+              onSelectLoan={(id) => void handleProceedToApply(id)}
+            />
 
-        {/* Bottom Selection & Callback Action Bar matching Picture 2 */}
-        <div className="rounded-2xl border border-emerald-200 bg-white p-5 sm:px-6 flex flex-wrap items-center justify-between gap-4 shadow-xs">
-          <div className="space-y-0.5">
-            <p className="text-base font-bold text-slate-900 tabular-nums">
-              {selectedLoanIds.length > 0
-                ? t(
-                    `${formatDigits(selectedLoanIds.length, lang)}টি প্রতিষ্ঠান বেছে নিয়েছেন`,
-                    `${selectedLoanIds.length} Institution(s) Selected`
-                  )
-                : t(
-                    "যেকোনো একটি প্রতিষ্ঠান বেছে নিন",
-                    "Select at least one institution above"
+            {/* Bottom Selection & Callback Action Bar matching Picture 2 */}
+            <div className="rounded-2xl border border-emerald-200 bg-white p-5 sm:px-6 flex flex-wrap items-center justify-between gap-4 shadow-xs">
+              <div className="space-y-0.5">
+                <p className="text-base font-bold text-slate-900 tabular-nums">
+                  {selectedLoanIds.length > 0
+                    ? t(
+                        `${formatDigits(selectedLoanIds.length, lang)}টি প্রতিষ্ঠান বেছে নিয়েছেন`,
+                        `${selectedLoanIds.length} Institution(s) Selected`
+                      )
+                    : t(
+                        "যেকোনো একটি প্রতিষ্ঠান বেছে নিন",
+                        "Select at least one institution above"
+                      )}
+                </p>
+                <p className="text-xs text-slate-600">
+                  {t(
+                    "আপনার অনুমতি নিয়ে নাম ও ফোন নম্বর পাঠানো হবে, অথবা নিজে শাখায় যাওয়ার সারাংশ প্রিন্ট করতে পারবেন।",
+                    "With your consent, an authorized officer will contact you, or you can print a branch summary."
                   )}
-            </p>
-            <p className="text-xs text-slate-600">
-              {t(
-                "আপনার অনুমতি নিয়ে নাম ও ফোন নম্বর পাঠানো হবে, অথবা নিজে শাখায় যাওয়ার সারাংশ প্রিন্ট করতে পারবেন।",
-                "With your consent, an authorized officer will contact you, or you can print a branch summary."
-              )}
-            </p>
-          </div>
+                </p>
+              </div>
 
-          <Button
-            type="button"
-            onClick={() => void handleProceedToApply()}
-            className="h-11 px-5 text-sm font-semibold whitespace-nowrap shrink-0"
-          >
-            <span>{t("আমাকে ফোন করতে বলুন", "Request Callback")}</span>
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </Button>
-        </div>
+              <Button
+                type="button"
+                onClick={() => void handleProceedToApply()}
+                className="h-11 px-5 text-sm font-semibold whitespace-nowrap shrink-0"
+              >
+                <span>{t("আমাকে ফোন করতে বলুন", "Request Callback")}</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Button>
+            </div>
+          </>
+        )}
 
         <Disclaimer />
       </div>
