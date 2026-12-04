@@ -105,17 +105,17 @@ export function InlineComparisonTable({
         <p className="text-sm leading-relaxed text-slate-800">{summaryText}</p>
       </div>
 
-      {/* Full Side-by-Side Matrix Table directly underneath the 1-3 bank cards */}
+      {/* Side-by-side comparison of the AI-recommended institutions only */}
       <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden">
         <div className="border-b border-slate-100 px-5 py-4 sm:px-6 flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 className="text-base font-bold text-slate-900">
-              {t("এক নজরে সবগুলো প্রতিষ্ঠান", "All Suggested Institutions Side by Side")}
+              {t("সুপারিশকৃত প্রতিষ্ঠানগুলোর তুলনা", "Comparison of Recommended Institutions")}
             </h3>
             <p className="text-xs text-slate-500">
               {t(
-                "উপরের প্রস্তাবিত প্রতিষ্ঠানগুলোর সুদের হার, মাসিক কিস্তি, মোট পরিশোধ, আয়ের চাপ ও কাগজপত্রের বিস্তারিত।",
-                "Detailed breakdown of interest rate, monthly EMI, total repayment, income burden, and documents."
+                "AI সুপারিশকৃত প্রতিষ্ঠানগুলোর সুদের হার, মাসিক কিস্তি, মোট পরিশোধ, আয়ের চাপ ও কাগজপত্রের বিস্তারিত।",
+                "Interest rate, monthly EMI, total repayment, income burden, and documents for the AI-recommended institutions."
               )}
             </p>
           </div>

@@ -16,6 +16,8 @@ const CUSTOMER_NAV_LINKS = [
   { href: "/features", bn: "নির্দেশিকা", en: "Guide" },
 ];
 
+const HOME_NAV_LINK = { href: "/", bn: "হোম", en: "Home" };
+
 const ADMIN_NAV_LINKS = [
   { href: "/", bn: "ড্যাশবোর্ড", en: "Dashboard" },
   { href: "/chat", bn: "AI লোন উপদেষ্টা", en: "AI Advisor" },
@@ -32,7 +34,11 @@ export function Navbar() {
   const { lang, t } = useLanguage();
   const { user, isAdmin, signOut } = useAuth();
 
-  const navLinks = isAdmin ? ADMIN_NAV_LINKS : CUSTOMER_NAV_LINKS;
+  const baseNavLinks = isAdmin ? ADMIN_NAV_LINKS : CUSTOMER_NAV_LINKS;
+  // Signed-out visitors see "Home" instead of "Dashboard" for the "/" link.
+  const navLinks = user
+    ? baseNavLinks
+    : baseNavLinks.map((link) => (link.href === "/" ? HOME_NAV_LINK : link));
 
   const handleSignOut = () => {
     signOut();
