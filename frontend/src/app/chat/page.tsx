@@ -106,8 +106,8 @@ export default function ChatPage() {
     id: "welcome",
     role: "assistant",
     text: t(
-      "আসসালামু আলাইকুম! আমি ঋণবন্ধু। বাংলাদেশ ব্যাংক, ব্র্যাক, আশা, এসএমই ফাউন্ডেশন ও কৃষি ব্যাংকের লোনের শর্ত, সুদের হার ও কাগজপত্র নিয়ে বাংলায় প্রশ্ন করুন বা ভয়েসে বলুন।",
-      "Welcome to RinBondhu! Ask any question by text or voice about loan terms, interest rates, and required documents from Bangladesh Bank, BRAC, ASA, SME Foundation, and Bangladesh Krishi Bank."
+      "আসসালামু আলাইকুম! আমি ঋণবন্ধু। আমাকে লোণ সম্পর্কিত যেকোনো প্রশ্ন করুন ",
+      "Welcome to RinBondhu! Ask any question about loans."
     ),
     suggestions: starterTopics.slice(0, 3),
   };
