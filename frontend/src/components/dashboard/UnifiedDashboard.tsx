@@ -738,7 +738,7 @@ function DashboardContent({ showVideoTutorial = false }: { showVideoTutorial?: b
           </>
         )}
 
-        {showVideoTutorial && <VideoTutorialSection />}
+        {showVideoTutorial && !user && <VideoTutorialSection />}
 
         <Disclaimer />
       </div>
