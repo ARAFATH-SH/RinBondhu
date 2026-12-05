@@ -13,6 +13,7 @@ import { toast } from "sonner";
 import { Disclaimer } from "@/components/Disclaimer";
 import { InlineComparisonTable } from "@/components/dashboard/InlineComparisonTable";
 import { LoanCard } from "@/components/dashboard/LoanCard";
+import { VideoTutorialSection } from "@/components/landing/VideoTutorialSection";
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
@@ -54,7 +55,7 @@ function computeMatchScore(match: LoanMatch, isLlmSuggested: boolean): number {
   return Math.min(98, Math.max(58, score));
 }
 
-function DashboardContent() {
+function DashboardContent({ showVideoTutorial = false }: { showVideoTutorial?: boolean }) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { lang, t } = useLanguage();
@@ -737,13 +738,15 @@ function DashboardContent() {
           </>
         )}
 
+        {showVideoTutorial && <VideoTutorialSection />}
+
         <Disclaimer />
       </div>
     </div>
   );
 }
 
-export function UnifiedDashboard() {
+export function UnifiedDashboard({ showVideoTutorial = false }: { showVideoTutorial?: boolean }) {
   return (
     <Suspense
       fallback={
@@ -752,7 +755,7 @@ export function UnifiedDashboard() {
         </div>
       }
     >
-      <DashboardContent />
+      <DashboardContent showVideoTutorial={showVideoTutorial} />
     </Suspense>
   );
 }
